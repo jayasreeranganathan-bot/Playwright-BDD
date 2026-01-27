@@ -4,5 +4,6 @@ module.exports = {
   --format-options '{"snippetInterface": "synchronous"}'
   --require-module ts-node/register
   --require src/steps/*.ts src/features/*.feature
-  --parallel 4`,
+  --parallel 4
+  -f pretty`,
 };
