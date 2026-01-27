@@ -1,16 +1,27 @@
 import { IWorldOptions, setWorldConstructor, World } from '@cucumber/cucumber';
-import { APIRequest, APIResponse, Browser, BrowserContext, Page } from '@playwright/test';
+import {
+  APIRequestContext,
+  Browser,
+  BrowserContext,
+  Page
+} from '@playwright/test';
 
 export class CustomWorld extends World {
+  // UI context
   browser!: Browser;
   context!: BrowserContext;
   page!: Page;
 
-  // 🔑 shared scenario state
+  // API context
+  request!: APIRequestContext;
+
+  // shared scenario state
   loggedInUser?: string;
-  loginResponse?: any;
+  loginResponse?: unknown;
+
   orderId?: string;
-  response?: APIResponse;
+  response?: any;          // API response body (JSON)
+  newObject?: Record<string, any>;
 
   constructor(options: IWorldOptions) {
     super(options);

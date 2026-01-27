@@ -1,28 +1,54 @@
-import { Given, When, Then } from "@cucumber/cucumber";
-import { page } from "../config/global-setup";
-import { ApiCalls } from "../pages/apiCalls";
+import { Given, When, Then } from '@cucumber/cucumber';
+import { expect } from '@playwright/test';
+import { ApiCalls } from '../pages/apiCalls';
 import { CustomWorld } from '../support/world';
-import { expect } from "@playwright/test";
+import { loadJson } from '../support/jsonLoader';
 
-let apiCalls: ApiCalls;
-
-Given('I am a user on the REST API Demo Server', function () {
-  // authentication / token generation
-  return ;
-});
+Given(
+  'I am a user on the REST API Demo Server',
+  async function (this: CustomWorld) {
+    // Auth / token setup would go here if needed
+  }
+);
 
 When('make a GET call to see all objects', async function (this: CustomWorld) {
-  apiCalls = new ApiCalls(page);
-  
-  const response = await apiCalls.listOfAllObjects();
-  this.response = response;
-  
-  return;
-});
+    const apiCalls = new ApiCalls(this.request);
+    this.response = await apiCalls.listOfAllObjects();
+  }
+);
 
-Then('I get a list of {int} objects', async function (this: CustomWorld, objectsTotal: number ) {
-  const jsonResponse = await this.response?.json()
-  expect(jsonResponse.length).toEqual(objectsTotal);
+Then('I get a list of {int} objects', async function (this: CustomWorld, objectsTotal: number) {
+    expect(Array.isArray(this.response)).toBeTruthy();
+    expect(this.response.length).toBe(objectsTotal);
+  }
+);
 
-  return ;
-});
+When('I create a new object with my specific details called {string}', 
+  async function (this: CustomWorld, jsonFileName: string) {
+    const apiCalls = new ApiCalls(this.request);
+    const requestBody = loadJson<any>(`src/data/${jsonFileName}.json`);
+
+    const responseBody = await apiCalls.createNewObject(requestBody);
+
+    this.orderId = responseBody.id;
+    this.response = responseBody;
+
+    console.log('OrderID:', this.orderId);
+  }
+);
+
+Then('the object gets created', async function (this: CustomWorld) {
+    expect(this.orderId).toBeDefined();
+  }
+);
+
+Then('I am able to see its details via ID created', async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const object = await this.request.get(`/objects/${this.orderId}`);
+    expect(object.ok()).toBeTruthy();
+
+    const body = await object.json();
+    expect(body.id).toBe(this.orderId);
+  }
+);

@@ -1,18 +1,27 @@
-import { Page, defineConfig, request, expect } from "@playwright/test";
+import { APIRequestContext, expect } from '@playwright/test';
 
 export class ApiCalls {
-  private readonly page: Page;
-  constructor(page: Page) {
-    this.page = page;
+  public readonly request: APIRequestContext;
+
+  constructor(request: APIRequestContext) {
+    this.request = request;
   }
 
   async listOfAllObjects() {
-    const context = await request.newContext({
-      baseURL: 'https://api.restful-api.dev',
-    });
-    const listOfObjects = await context.get(`/objects`);
-    expect(listOfObjects.ok()).toBeTruthy();
+    const response = await this.request.get('/objects');
 
-    return listOfObjects
+    expect(response.ok()).toBeTruthy();
+
+    return await response.json();
+  }
+
+  async createNewObject(requestBody: Record<string, any>) {
+    const response = await this.request.post('/objects', {
+      data: requestBody
+    });
+
+    expect(response.ok()).toBeTruthy();
+
+    return await response.json();
   }
 }
