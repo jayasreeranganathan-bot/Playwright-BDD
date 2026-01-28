@@ -9,22 +9,15 @@ Feature: API Demo calls
     When make a GET call to see all objects
     Then I get a list of 13 objects
 
-  @post @api
-  Scenario: Add an object to the list using POST
+  @post @patch @api
+  Scenario: Add and update an object to the list using POST and PATCH
     Given I am a user on the REST API Demo Server
-    When I create a new object with my specific details called "TLC Macbook Pro DIL"
+    When I create (POST) a new object with my specific details called "TLC Macbook Pro DIL"
     Then the object gets created 
     And I am able to see its details via ID created
+    When I update (PATCH) the the name of my newly created object to "TLC Macbook Pro DIL - Updated"
+    Then the object's name gets updated
 
 
-  # @PUT @api
-  # Scenario: Invalid login attempt - password field empty
-  #   Given I am a user on the Sauce Demo login page
-  #   When I enter valid username "standard_user" and leave the password field empty
-  #   Then an error message "Epic sadface: Password is required" should be displayed
-  #
-  # @PATCH @api
-  # Scenario: Invalid login credentials attempt
-  #   Given I am a user on the Sauce Demo login page
-  #   When I log in with credentials <username>, <password>
-  #   Then an error message <message> should be displayed
+  # @put @delete @api
+ 

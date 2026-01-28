@@ -23,7 +23,7 @@ Then('I get a list of {int} objects', async function (this: CustomWorld, objects
   }
 );
 
-When('I create a new object with my specific details called {string}', 
+When('I create \\(POST) a new object with my specific details called {string}', 
   async function (this: CustomWorld, jsonFileName: string) {
     const apiCalls = new ApiCalls(this.request);
     const requestBody = loadJson<any>(`src/data/${jsonFileName}.json`);
@@ -50,5 +50,28 @@ Then('I am able to see its details via ID created', async function (this: Custom
 
     const body = await object.json();
     expect(body.id).toBe(this.orderId);
+  }
+);
+
+When('I update \\(PATCH) the the name of my newly created object to {string}', 
+  async function (this: CustomWorld, updatedName: string) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const updatedObject = await apiCalls.updateObjectName(
+      this.orderId as string,
+      updatedName
+    );
+    this.updatedName = updatedName;
+    this.response = updatedObject;
+  }
+);
+
+Then("the object's name gets updated", async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const object = await apiCalls.getObjectById(this.orderId as string);
+    
+    expect(object.name).toBe(this.updatedName);
+    expect(object.name).toBe(this.response.name);
   }
 );

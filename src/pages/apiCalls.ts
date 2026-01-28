@@ -1,7 +1,7 @@
 import { APIRequestContext, expect } from '@playwright/test';
 
 export class ApiCalls {
-  public readonly request: APIRequestContext;
+  private readonly request: APIRequestContext;
 
   constructor(request: APIRequestContext) {
     this.request = request;
@@ -9,9 +9,7 @@ export class ApiCalls {
 
   async listOfAllObjects() {
     const response = await this.request.get('/objects');
-
     expect(response.ok()).toBeTruthy();
-
     return await response.json();
   }
 
@@ -19,9 +17,24 @@ export class ApiCalls {
     const response = await this.request.post('/objects', {
       data: requestBody
     });
+    expect(response.ok()).toBeTruthy();
+    return await response.json();
+  }
+
+  async getObjectById(id: string) {
+    const response = await this.request.get(`/objects/${id}`);
+    expect(response.ok()).toBeTruthy();
+    return await response.json();
+  }
+
+  async updateObjectName(id: string, newName: string) {
+    const response = await this.request.patch(`/objects/${id}`, {
+      data: {
+        name: newName
+      }
+    });
 
     expect(response.ok()).toBeTruthy();
-
     return await response.json();
   }
 }

@@ -18,10 +18,11 @@ export class CustomWorld extends World {
   // shared scenario state
   loggedInUser?: string;
   loginResponse?: unknown;
-
+  
   orderId?: string;
   response?: any;          // API response body (JSON)
   newObject?: Record<string, any>;
+  updatedName?: string;
 
   constructor(options: IWorldOptions) {
     super(options);
