@@ -24,7 +24,9 @@ export class ApiCalls {
   async getObjectById(id: string) {
     const response = await this.request.get(`/objects/${id}`);
     expect(response.ok()).toBeTruthy();
-    return await response.json();
+    const body = await response.json();
+    console.log('GET /objects/' + id + ' response:', JSON.stringify(body));
+    return body;
   }
 
   async updateObjectName(id: string, newName: string) {
@@ -37,4 +39,34 @@ export class ApiCalls {
     expect(response.ok()).toBeTruthy();
     return await response.json();
   }
+
+  async updateYearAndColor(id: string, year: string, colorName: string) {
+    // First get the current object to preserve other fields
+    const currentObject = await this.getObjectById(id);
+    
+    // Send the full object structure back (without the data wrapper in the request body)
+    const response = await this.request.put(`/objects/${id}`, {
+      data: {
+        name: currentObject.name,
+        data: {
+          ...currentObject.data,
+          year: year,
+          color: colorName
+        }
+      }
+    });
+
+    expect(response.ok()).toBeTruthy();
+    const responseBody = await response.json();
+    console.log('PUT response:', JSON.stringify(responseBody));
+    return responseBody;
+  }
+
+  async deleteObject(id: string) {
+    const response = await this.request.delete(`/objects/${id}`);
+    expect(response.ok()).toBeTruthy();
+    return await response.json();
+  }
+
+  
 }

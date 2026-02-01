@@ -23,6 +23,8 @@ export class CustomWorld extends World {
   response?: any;          // API response body (JSON)
   newObject?: Record<string, any>;
   updatedName?: string;
+  updatedYear?: string;
+  updatedColor?: string;
 
   constructor(options: IWorldOptions) {
     super(options);

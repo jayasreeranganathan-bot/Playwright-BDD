@@ -19,5 +19,13 @@ Feature: API Demo calls
     Then the object's name gets updated
 
 
-  # @put @delete @api
- 
+  @post @put @delete @api @test
+  Scenario: Update the whole object and delete to the list using PUT and DELETE
+    Given I am a user on the REST API Demo Server
+    When I create (POST) a new object with my specific details called "TLC Macbook Pro DIL"
+    Then the object gets created 
+    When I update (PUT) the year to "2026" and colour to "grey"
+    Then the whole object is updated 
+    And I am able to see its details via ID updated
+    When I delete (DELETE) the object using the ID
+    Then the whole object is deleted

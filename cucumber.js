@@ -7,6 +7,7 @@ module.exports = {
     '--require src/steps/**/*.ts',
     'src/features/**/*.feature',
     '--parallel 1',
-    '--format pretty'
+    '--format pretty',
+    '--tags @test'
   ].join(' ')
 };

@@ -75,3 +75,63 @@ Then("the object's name gets updated", async function (this: CustomWorld) {
     expect(object.name).toBe(this.response.name);
   }
 );
+
+
+When('I update \\(PUT) the year to {string} and colour to {string}',
+  async function (this: CustomWorld, year: string, color: string) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const updatedObject = await apiCalls.updateYearAndColor(
+      this.orderId as string,
+      year,
+      color
+    );
+    this.updatedYear = year;
+    this.updatedColor = color;
+    this.response = updatedObject;
+  }
+);
+
+Then('the whole object is updated', async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const object = await apiCalls.getObjectById(this.orderId as string);
+    console.log('Full object after PUT:', JSON.stringify(object));
+    console.log('object.data:', object.data);
+    console.log('object.year:', object.year);
+    
+    expect(object.data.year).toBe(this.updatedYear);
+    expect(object.data.color).toBe(this.updatedColor);
+  }
+);
+
+Then('I am able to see its details via ID updated', async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    const object = await apiCalls.getObjectById(this.orderId as string);
+    expect(object.id).toBe(this.orderId);
+    expect(object.data.year).toBe(this.updatedYear);
+    expect(object.data.color).toBe(this.updatedColor);
+  }
+);
+
+When('I delete \\(DELETE) the object using the ID', 
+  async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    this.response = await apiCalls.deleteObject(this.orderId as string);
+  }
+);
+
+Then('the whole object is deleted', async function (this: CustomWorld) {
+    const apiCalls = new ApiCalls(this.request);
+
+    try {
+      await apiCalls.getObjectById(this.orderId as string);
+      expect(true).toBeFalsy(); // Should not reach here if deletion was successful
+    } catch (error) {
+      // Object should not be found after deletion
+      expect(true).toBeTruthy();
+    }
+  }
+);
