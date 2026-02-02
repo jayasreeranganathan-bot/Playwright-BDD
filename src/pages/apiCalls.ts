@@ -58,7 +58,6 @@ export class ApiCalls {
 
     expect(response.ok()).toBeTruthy();
     const responseBody = await response.json();
-    console.log('PUT response:', JSON.stringify(responseBody));
     return responseBody;
   }
 

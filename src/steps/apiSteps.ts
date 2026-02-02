@@ -96,10 +96,6 @@ Then('the whole object is updated', async function (this: CustomWorld) {
     const apiCalls = new ApiCalls(this.request);
 
     const object = await apiCalls.getObjectById(this.orderId as string);
-    console.log('Full object after PUT:', JSON.stringify(object));
-    console.log('object.data:', object.data);
-    console.log('object.year:', object.year);
-    
     expect(object.data.year).toBe(this.updatedYear);
     expect(object.data.color).toBe(this.updatedColor);
   }
@@ -126,12 +122,17 @@ When('I delete \\(DELETE) the object using the ID',
 Then('the whole object is deleted', async function (this: CustomWorld) {
     const apiCalls = new ApiCalls(this.request);
 
+    let objectStillExists = false;
+    
     try {
+      //when the object is not deleted, try block will execute and set the ObjectStillExists to true
       await apiCalls.getObjectById(this.orderId as string);
-      expect(true).toBeFalsy(); // Should not reach here if deletion was successful
+      objectStillExists = true;
     } catch (error) {
-      // Object should not be found after deletion
-      expect(true).toBeTruthy();
+      // Expected: object not found after deletion . This will be the success path 
+      objectStillExists = false;
     }
+    
+    expect(objectStillExists, `Expected object with ID ${this.orderId} to be deleted but it still exists in the system.`).toBeFalsy();
   }
 );
